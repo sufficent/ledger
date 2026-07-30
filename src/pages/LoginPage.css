@@ -1,0 +1,76 @@
+.login-page {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 背景图 —— 铺满全屏 */
+.login-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 0;
+}
+
+/* 半透明遮罩层 —— 让登录卡片更醒目 */
+.login-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 12%;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.25) 0%,
+    rgba(0, 0, 0, 0.05) 50%,
+    rgba(255, 255, 255, 0.3) 70%,
+    rgba(255, 255, 255, 0.5) 100%
+  );
+}
+
+/* 白色登录卡片 —— 居中偏右 */
+.login-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 48px 40px 36px;
+  width: 400px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15),
+              0 4px 16px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(10px);
+}
+
+.login-card-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.login-card-header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #2C3E50;
+  margin: 0 0 8px;
+  letter-spacing: 2px;
+}
+
+.login-card-header p {
+  font-size: 14px;
+  color: #7F8C9B;
+  margin: 0;
+}
+
+.login-form-item {
+  margin-bottom: 20px;
+}
+
+.login-form-item .ant-input-affix-wrapper {
+  border-radius: 8px;
+}
+
+.login-form-item .ant-input {
+  font-size: 15px;
+}
