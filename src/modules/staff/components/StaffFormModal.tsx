@@ -1,7 +1,8 @@
 import { useEffect, useState, useMemo } from 'react'
-import { Modal, Form, Input, Select, App } from 'antd'
+import { Modal, Form, Input, Select, Switch, App } from 'antd'
 import { useStaffStore } from '../store/staffStore'
 import { staffRepo } from '@/database/staffRepo'
+import { useConfigStore } from '@/modules/config/store/configStore'
 import type { StaffFormData, StaffRole } from '@/shared/types'
 
 function StaffFormModal(): JSX.Element {
@@ -13,7 +14,10 @@ function StaffFormModal(): JSX.Element {
   const closeModal = useStaffStore(s => s.closeModal)
   const addStaff = useStaffStore(s => s.addStaff)
   const updateStaff = useStaffStore(s => s.updateStaff)
+  const config = useConfigStore(s => s.config)
   const [verifying, setVerifying] = useState(false)
+
+  const threshold = config?.threshold_3120 ?? 3120
 
   // 是否已存在老板（新增时判断，编辑已有老板时不管）
   const bossExists = useMemo(() =>
@@ -24,13 +28,21 @@ function StaffFormModal(): JSX.Element {
   const selectedRole: StaffRole = Form.useWatch('role', form) || 'employee'
   const isEditingBoss = editingStaff?.role === 'boss'
 
+  // 当前编辑/选择的角色是否为正式员工（只有正式员工才能设置豁免）
+  const targetRole = isEditingBoss ? 'boss' : (selectedRole || editingStaff?.role || 'employee')
+  const showExemptSwitch = targetRole === 'employee' && !isEditingBoss
+
   useEffect(() => {
     if (modalVisible) {
       if (editingStaff) {
-        form.setFieldsValue({ name: editingStaff.name, role: editingStaff.role })
+        form.setFieldsValue({
+          name: editingStaff.name,
+          role: editingStaff.role,
+          thresholdExempt: editingStaff.threshold_exempt,
+        })
       } else {
         form.resetFields()
-        form.setFieldsValue({ role: 'employee' })
+        form.setFieldsValue({ role: 'employee', thresholdExempt: false })
       }
     }
   }, [modalVisible, editingStaff, form])
@@ -84,12 +96,14 @@ function StaffFormModal(): JSX.Element {
         setVerifying(false)
       }
 
+      const thresholdExempt = values.thresholdExempt ?? false
+
       if (editingStaff) {
         const role = isEditingBoss ? 'boss' : (values.role || editingStaff.role)
-        await updateStaff(editingStaff.id, values.name, role)
+        await updateStaff(editingStaff.id, values.name, role, thresholdExempt)
         message.success('信息已更新')
       } else {
-        await addStaff(values.name, values.role)
+        await addStaff(values.name, values.role, thresholdExempt)
         message.success('成员添加成功')
       }
     } catch (e: unknown) {
@@ -125,6 +139,17 @@ function StaffFormModal(): JSX.Element {
             rules={[{ required: true, message: '请选择角色' }]}
           >
             <Select options={roleOptions} />
+          </Form.Item>
+        )}
+
+        {/* 仅正式员工可设置免审月任务阈值 */}
+        {showExemptSwitch && (
+          <Form.Item
+            name="thresholdExempt" label="免审月任务阈值"
+            valuePropName="checked"
+            tooltip={`开启后不受月任务单量（${threshold}）限制，始终按达标单价计算`}
+          >
+            <Switch checkedChildren="豁免" unCheckedChildren="正常" />
           </Form.Item>
         )}
 

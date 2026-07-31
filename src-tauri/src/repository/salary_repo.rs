@@ -25,10 +25,11 @@ impl SalaryRepository {
                 .find(|t| t.staff_id == s.id).map(|t| t.total).unwrap_or(0);
             let rest_days = Self::count_rest_days(conn, year, month, s.id)?;
 
+            // 单价计算：阈值开关关闭 或 员工标记为免审阈值 或 剩余单量达标 → 达标单价，否则未达标单价
             let unit_price = match s.role.as_str() {
                 "boss" => cfg.price_boss,
                 "probation" => cfg.price_probation,
-                _ => if !threshold_enabled || remaining >= cfg.threshold_3120 as i64 {
+                _ => if !threshold_enabled || s.threshold_exempt || remaining >= cfg.threshold_3120 as i64 {
                     cfg.price_employee_above
                 } else {
                     cfg.price_employee_below
@@ -53,6 +54,7 @@ impl SalaryRepository {
 
             staff_salaries.push(SalaryRow {
                 staff_id: s.id, staff_name: s.name.clone(), role: s.role.clone(),
+                threshold_exempt: s.threshold_exempt,
                 remaining, unit_price, order_salary,
                 rest_days, rest_penalty, net_salary,
             });
@@ -85,14 +87,19 @@ impl SalaryRepository {
                 let threshold = cfg.threshold_3120 as i64;
                 let high_label = format!("≥{}成员提成", cfg.threshold_3120);
                 let low_label = format!("<{}成员提成", cfg.threshold_3120);
-                let high: i64 = regular_staff.iter().filter(|s| s.remaining >= threshold).map(|s| s.remaining).sum();
+                // 免审阈值员工始终归入达标组
+                let high: i64 = regular_staff.iter()
+                    .filter(|s| s.threshold_exempt || s.remaining >= threshold)
+                    .map(|s| s.remaining).sum();
                 if high > 0 {
                     details.push(BossIncomeDetail {
                         source: high_label, remaining: high,
                         unit_price: cfg.commission_above, amount: round2(high as f64 * cfg.commission_above),
                     });
                 }
-                let low: i64 = regular_staff.iter().filter(|s| s.remaining < threshold).map(|s| s.remaining).sum();
+                let low: i64 = regular_staff.iter()
+                    .filter(|s| !s.threshold_exempt && s.remaining < threshold)
+                    .map(|s| s.remaining).sum();
                 details.push(BossIncomeDetail {
                     source: low_label, remaining: low,
                     unit_price: cfg.commission_below, amount: round2(low as f64 * cfg.commission_below),

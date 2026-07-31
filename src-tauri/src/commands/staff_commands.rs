@@ -16,15 +16,15 @@ pub fn get_active_staff(db: State<Database>) -> Result<Vec<Staff>, String> {
 }
 
 #[tauri::command]
-pub fn add_staff(db: State<Database>, name: String, role: String) -> Result<Staff, String> {
+pub fn add_staff(db: State<Database>, name: String, role: String, threshold_exempt: Option<bool>) -> Result<Staff, String> {
     let conn = db.conn.lock().map_err(|e| e.to_string())?;
-    StaffRepository::insert(&conn, &name, &role)
+    StaffRepository::insert(&conn, &name, &role, threshold_exempt.unwrap_or(false))
 }
 
 #[tauri::command]
-pub fn update_staff(db: State<Database>, id: i64, name: String, role: String) -> Result<Staff, String> {
+pub fn update_staff(db: State<Database>, id: i64, name: String, role: String, threshold_exempt: Option<bool>) -> Result<Staff, String> {
     let conn = db.conn.lock().map_err(|e| e.to_string())?;
-    StaffRepository::update(&conn, id, &name, &role)
+    StaffRepository::update(&conn, id, &name, &role, threshold_exempt.unwrap_or(false))
 }
 
 #[tauri::command]

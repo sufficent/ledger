@@ -6,12 +6,13 @@ pub struct SalaryRow {
     pub staff_id: i64,
     pub staff_name: String,
     pub role: String,
-    pub remaining: i64,      // 月剩余单量
-    pub unit_price: f64,     // 单价
-    pub order_salary: f64,   // 单量薪资
-    pub rest_days: i32,      // 休息天数
-    pub rest_penalty: f64,   // 休息扣款
-    pub net_salary: f64,     // 实发薪资
+    pub threshold_exempt: bool,  // 免审月任务阈值
+    pub remaining: i64,          // 月剩余单量
+    pub unit_price: f64,         // 单价
+    pub order_salary: f64,       // 单量薪资
+    pub rest_days: i32,          // 休息天数
+    pub rest_penalty: f64,       // 休息扣款
+    pub net_salary: f64,         // 实发薪资
 }
 
 /// 老板收益明细

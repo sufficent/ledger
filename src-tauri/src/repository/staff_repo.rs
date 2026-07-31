@@ -7,7 +7,7 @@ impl StaffRepository {
     /// 获取全部成员（老板置顶，然后按id排序）
     pub fn get_all(conn: &Connection) -> Result<Vec<Staff>, String> {
         let mut stmt = conn.prepare(
-            "SELECT id, name, role, is_active, created_at FROM staff
+            "SELECT id, name, role, is_active, threshold_exempt, created_at FROM staff
              ORDER BY CASE WHEN role = 'boss' THEN 0 ELSE 1 END, id ASC"
         ).map_err(|e| e.to_string())?;
 
@@ -16,7 +16,8 @@ impl StaffRepository {
                 id: row.get(0)?, name: row.get(1)?,
                 role: row.get::<_, String>(2).unwrap_or_else(|_| "employee".into()),
                 is_active: row.get::<_, i32>(3).unwrap_or(1) != 0,
-                created_at: row.get::<_, String>(4).unwrap_or_default(),
+                threshold_exempt: row.get::<_, i32>(4).unwrap_or(0) != 0,
+                created_at: row.get::<_, String>(5).unwrap_or_default(),
             })
         }).map_err(|e| e.to_string())?;
 
@@ -28,7 +29,7 @@ impl StaffRepository {
     /// 获取在职成员
     pub fn get_active(conn: &Connection) -> Result<Vec<Staff>, String> {
         let mut stmt = conn.prepare(
-            "SELECT id, name, role, is_active, created_at FROM staff WHERE is_active = 1
+            "SELECT id, name, role, is_active, threshold_exempt, created_at FROM staff WHERE is_active = 1
              ORDER BY CASE WHEN role = 'boss' THEN 0 ELSE 1 END, id ASC"
         ).map_err(|e| e.to_string())?;
 
@@ -37,7 +38,8 @@ impl StaffRepository {
                 id: row.get(0)?, name: row.get(1)?,
                 role: row.get::<_, String>(2).unwrap_or_else(|_| "employee".into()),
                 is_active: true,
-                created_at: row.get::<_, String>(4).unwrap_or_default(),
+                threshold_exempt: row.get::<_, i32>(4).unwrap_or(0) != 0,
+                created_at: row.get::<_, String>(5).unwrap_or_default(),
             })
         }).map_err(|e| e.to_string())?;
 
@@ -48,19 +50,24 @@ impl StaffRepository {
 
     pub fn get_by_id(conn: &Connection, id: i64) -> Result<Staff, String> {
         conn.query_row(
-            "SELECT id, name, role, is_active, created_at FROM staff WHERE id = ?1",
+            "SELECT id, name, role, is_active, threshold_exempt, created_at FROM staff WHERE id = ?1",
             params![id],
             |row| Ok(Staff {
                 id: row.get(0)?, name: row.get(1)?,
                 role: row.get::<_, String>(2).unwrap_or_else(|_| "employee".into()),
                 is_active: row.get::<_, i32>(3).unwrap_or(1) != 0,
-                created_at: row.get::<_, String>(4).unwrap_or_default(),
+                threshold_exempt: row.get::<_, i32>(4).unwrap_or(0) != 0,
+                created_at: row.get::<_, String>(5).unwrap_or_default(),
             }),
         ).map_err(|e| e.to_string())
     }
 
-    pub fn insert(conn: &Connection, name: &str, role: &str) -> Result<Staff, String> {
-        conn.execute("INSERT INTO staff (name, role) VALUES (?1, ?2)", params![name, role])
+    pub fn insert(conn: &Connection, name: &str, role: &str, threshold_exempt: bool) -> Result<Staff, String> {
+        let te = if threshold_exempt { 1 } else { 0 };
+        conn.execute(
+            "INSERT INTO staff (name, role, threshold_exempt) VALUES (?1, ?2, ?3)",
+            params![name, role, te],
+        )
             .map_err(|e| if e.to_string().contains("UNIQUE") {
                 format!("成员「{}」已存在", name)
             } else { e.to_string() })?;
@@ -69,8 +76,12 @@ impl StaffRepository {
         Self::get_by_id(conn, id)
     }
 
-    pub fn update(conn: &Connection, id: i64, name: &str, role: &str) -> Result<Staff, String> {
-        conn.execute("UPDATE staff SET name=?1, role=?2 WHERE id=?3", params![name, role, id])
+    pub fn update(conn: &Connection, id: i64, name: &str, role: &str, threshold_exempt: bool) -> Result<Staff, String> {
+        let te = if threshold_exempt { 1 } else { 0 };
+        conn.execute(
+            "UPDATE staff SET name=?1, role=?2, threshold_exempt=?3 WHERE id=?4",
+            params![name, role, te, id],
+        )
             .map_err(|e| if e.to_string().contains("UNIQUE") {
                 format!("成员「{}」已存在", name)
             } else { e.to_string() })?;

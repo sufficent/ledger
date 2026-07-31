@@ -9,8 +9,8 @@ interface StaffState {
   editingStaff: Staff | null
 
   fetchStaff: () => Promise<void>
-  addStaff: (name: string, role: string) => Promise<void>
-  updateStaff: (id: number, name: string, role: string) => Promise<void>
+  addStaff: (name: string, role: string, thresholdExempt?: boolean) => Promise<void>
+  updateStaff: (id: number, name: string, role: string, thresholdExempt?: boolean) => Promise<void>
   toggleActive: (id: number, isActive: boolean) => Promise<void>
   deleteStaff: (id: number, deleteRecords: boolean) => Promise<void>
   openAddModal: () => void
@@ -36,14 +36,14 @@ export const useStaffStore = create<StaffState>((set, get) => ({
     }
   },
 
-  addStaff: async (name: string, role: string) => {
-    await staffRepo.add(name, role)
+  addStaff: async (name: string, role: string, thresholdExempt?: boolean) => {
+    await staffRepo.add(name, role, thresholdExempt)
     await get().fetchStaff()
     set({ modalVisible: false })
   },
 
-  updateStaff: async (id: number, name: string, role: string) => {
-    await staffRepo.update(id, name, role)
+  updateStaff: async (id: number, name: string, role: string, thresholdExempt?: boolean) => {
+    await staffRepo.update(id, name, role, thresholdExempt)
     await get().fetchStaff()
     set({ modalVisible: false, editingStaff: null })
   },

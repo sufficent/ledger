@@ -5,8 +5,9 @@ use serde::{Deserialize, Serialize};
 pub struct Staff {
     pub id: i64,
     pub name: String,
-    pub role: String,        // "boss" | "employee"
+    pub role: String,              // "boss" | "employee" | "probation"
     pub is_active: bool,
+    pub threshold_exempt: bool,    // 免审月任务阈值（不受threshold_3120影响，始终用达标单价）
     pub created_at: String,
 }
 

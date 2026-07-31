@@ -55,6 +55,19 @@ impl Database {
             conn.execute_batch("ALTER TABLE staff ADD COLUMN role TEXT NOT NULL DEFAULT 'employee';")?;
         }
 
+        // 兼容旧表：如果 threshold_exempt 列不存在则添加（免审月任务阈值标记）
+        let mut has_threshold_exempt = false;
+        if let Ok(mut stmt) = conn.prepare("PRAGMA table_info(staff)") {
+            if let Ok(rows) = stmt.query_map([], |row| row.get::<_, String>(1)) {
+                for col in rows.flatten() {
+                    if col == "threshold_exempt" { has_threshold_exempt = true; break; }
+                }
+            }
+        }
+        if !has_threshold_exempt {
+            conn.execute_batch("ALTER TABLE staff ADD COLUMN threshold_exempt INTEGER NOT NULL DEFAULT 0;")?;
+        }
+
         // 创建订单记录表，UNIQUE约束确保同一员工同一天仅一条记录
         conn.execute_batch(
             "CREATE TABLE IF NOT EXISTS order_records (

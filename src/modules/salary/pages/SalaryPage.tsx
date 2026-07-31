@@ -30,15 +30,22 @@ function SalaryPage(): JSX.Element {
     { title: '成员', dataIndex: 'staff_name', key: 'name', width: 100, fixed: 'left',
       render: (name: string, row: SalaryRow) => <span>{name}</span>,
     },
-    { title: '角色', dataIndex: 'role', key: 'role', width: 90,
-      render: (role: string) => {
+    { title: '角色', dataIndex: 'role', key: 'role', width: 110,
+      render: (role: string, row: SalaryRow) => {
         const labels: Record<string, { text: string; color: string }> = {
           boss: { text: '老板', color: 'gold' },
           employee: { text: '正式员工', color: 'blue' },
           probation: { text: '试用期员工', color: 'orange' },
         }
         const info = labels[role] || { text: role, color: 'default' }
-        return <Tag color={info.color} style={{ fontSize: 12 }}>{info.text}</Tag>
+        return (
+          <Space size={4}>
+            <Tag color={info.color} style={{ fontSize: 12 }}>{info.text}</Tag>
+            {/* {row.threshold_exempt && (
+              <Tag color="purple" style={{ fontSize: 11 }}>免审</Tag>
+            )} */}
+          </Space>
+        )
       },
     },
     { title: '剩余单量', dataIndex: 'remaining', key: 'remaining', width: 100, align: 'right' },

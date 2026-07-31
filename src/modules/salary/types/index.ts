@@ -3,12 +3,13 @@ export interface SalaryRow {
   staff_id: number
   staff_name: string
   role: string
-  remaining: number      // 月剩余单量
-  unit_price: number     // 单价
-  order_salary: number   // 单量薪资
-  rest_days: number      // 休息天数
-  rest_penalty: number   // 休息扣款
-  net_salary: number     // 实发薪资
+  threshold_exempt: boolean  // 免审月任务阈值
+  remaining: number          // 月剩余单量
+  unit_price: number         // 单价
+  order_salary: number       // 单量薪资
+  rest_days: number          // 休息天数
+  rest_penalty: number       // 休息扣款
+  net_salary: number         // 实发薪资
 }
 
 /** 老板收益明细项 */

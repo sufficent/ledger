@@ -9,11 +9,13 @@ export const staffRepo = {
   /** 获取在职员工列表 */
   getActive: () => invoke<Staff[]>('get_active_staff'),
 
-  /** 新增员工 */
-  add: (name: string, role: string) => invoke<Staff>('add_staff', { name, role }),
+  /** 新增员工（thresholdExempt 可选，默认 false） */
+  add: (name: string, role: string, thresholdExempt?: boolean) =>
+    invoke<Staff>('add_staff', { name, role, thresholdExempt: thresholdExempt ?? false }),
 
-  /** 更新员工名称和角色 */
-  update: (id: number, name: string, role: string) => invoke<Staff>('update_staff', { id, name, role }),
+  /** 更新员工名称、角色和免审标记 */
+  update: (id: number, name: string, role: string, thresholdExempt?: boolean) =>
+    invoke<Staff>('update_staff', { id, name, role, thresholdExempt: thresholdExempt ?? false }),
 
   /** 验证系统密码 */
   verifyPassword: (password: string) => invoke<boolean>('verify_system_password', { password }),

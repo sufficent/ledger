@@ -32,15 +32,22 @@ function StaffTable(): JSX.Element {
     { title: '序号', key: 'index', width: 70, render: (_, __, i) => i + 1 },
     { title: '姓名', dataIndex: 'name', key: 'name' },
     {
-      title: '角色', dataIndex: 'role', key: 'role', width: 100,
-      render: (role: string) => {
+      title: '角色', dataIndex: 'role', key: 'role', width: 130,
+      render: (role: string, record: Staff) => {
         const labels: Record<string, { text: string; color: string }> = {
           boss: { text: '老板', color: 'gold' },
           employee: { text: '正式员工', color: 'blue' },
           probation: { text: '试用期员工', color: 'orange' },
         }
         const info = labels[role] || { text: role, color: 'default' }
-        return <Tag color={info.color}>{info.text}</Tag>
+        return (
+          <Space size={4}>
+            <Tag color={info.color}>{info.text}</Tag>
+            {record.threshold_exempt && (
+              <Tag color="purple" style={{ fontSize: 11 }}>免审</Tag>
+            )}
+          </Space>
+        )
       },
     },
     {

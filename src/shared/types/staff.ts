@@ -7,6 +7,7 @@ export interface Staff {
   name: string
   role: StaffRole
   is_active: boolean
+  threshold_exempt: boolean   // 免审月任务阈值（不受threshold_3120影响，始终用达标单价）
   created_at: string
 }
 
@@ -14,5 +15,6 @@ export interface Staff {
 export interface StaffFormData {
   name: string
   role: StaffRole
-  password?: string   // 老板角色时需要验证
+  thresholdExempt?: boolean  // 免审月任务阈值
+  password?: string          // 老板角色时需要验证
 }
